@@ -2,6 +2,7 @@ cmake_minimum_required(VERSION 3.29)
 project(Render VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
 option(RENDER_CORE_ONLY "Build independent tests without Geode" OFF)
 if(RENDER_CORE_ONLY)
