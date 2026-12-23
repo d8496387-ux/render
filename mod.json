@@ -1,0 +1,19 @@
+{
+  "geode": "v5.0.0",
+  "gd": {
+    "win": "*",
+    "android": "*"
+  },
+  "id": "render.performance",
+  "name": "Render",
+  "version": "v0.1.0",
+  "developer": "d8496387-ux",
+  "description": "Experimental performance monitoring for Geometry Dash.",
+  "tags": [
+    "performance",
+    "universal"
+  ],
+  "links": {
+    "source": "https://github.com/d8496387-ux/render"
+  }
+}
