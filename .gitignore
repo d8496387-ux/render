@@ -1,0 +1,6 @@
+build*/
+*.geode
+*.user
+.vscode/
+.idea/
+metrics-test*
