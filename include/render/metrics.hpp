@@ -16,7 +16,7 @@ class FrameWindow {
 public:
     void reset() { next = 0; count = 0; }
     void add(double ms) {
-        if (!(ms > 0 && ms <= 1000)) return;
+        if (!(ms > 0 && ms <= 250)) return;
         samples[next] = ms;
         next = (next + 1) % samples.size();
         if (count < samples.size()) ++count;
