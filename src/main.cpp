@@ -4,6 +4,7 @@
 #include <Geode/binding/PlayLayer.hpp>
 #include <render/metrics.hpp>
 #include <render/policy.hpp>
+#include <render/renderer.hpp>
 #include <algorithm>
 #include <chrono>
 #include <cstdint>
@@ -33,7 +34,10 @@ Monitor monitor;
 void sample() {
     auto* layer = PlayLayer::get();
     if (!layer) {
-        if (monitor.layer) monitor.reset();
+        if (monitor.layer) {
+            monitor.reset();
+            render::releaseRenderer();
+        }
         return;
     }
     if (layer != monitor.layer) {
@@ -55,6 +59,8 @@ void sample() {
     if (monitor.intervals == 0 || monitor.intervals % 30 != 0) return;
 
     auto* mod = Mod::get();
+    render::configureCulling(mod->getSettingValue<bool>("render-culling"),
+        static_cast<float>(mod->getSettingValue<std::int64_t>("culling-margin")));
     monitor.reduceShine = mod->getSettingValue<bool>("reduce-shine");
     auto fps = std::clamp<std::int64_t>(mod->getSettingValue<std::int64_t>("target-fps"), 30, 240);
     auto metrics = monitor.window.snapshot();
@@ -64,8 +70,11 @@ void sample() {
         monitor.policy.reset();
     }
     if (monitor.intervals % 600 == 0 && mod->getSettingValue<bool>("diagnostics")) {
+        auto culling = render::takeCullingStats();
         log::info("Render scheduler interval: mean {:.2f} ms, max {:.2f} ms, samples {}",
                   metrics.meanMs, metrics.maxMs, metrics.count);
+        log::info("Render compact batches: {}, submitted quads: {}, skipped quads: {}",
+                  culling.batches, culling.submitted, culling.skipped);
     }
 }
 }

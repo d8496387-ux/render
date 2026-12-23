@@ -1,4 +1,5 @@
 #include <render/policy.hpp>
+#include <render/culling.hpp>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -30,4 +31,17 @@ int main() {
     require(policy.evaluate({16, 20, 120}, 16) == render::Quality::Full);
     window.reset();
     require(window.snapshot().count == 0);
+
+    render::Rect view{};
+    require(render::localView({0, 0, 100, 50}, {1, 0, 0, 1, 10, 5}, view));
+    require(view.left == -10 && view.bottom == -5 && view.right == 90 && view.top == 45);
+    require(render::localView({0, 0, 100, 50}, {0, 1, -1, 0, 0, 0}, view));
+    require(view.left == 0 && view.right == 50 && view.bottom == -100 && view.top == 0);
+    require(!render::localView({0, 0, 100, 50}, {0, 0, 0, 0, 0, 0}, view));
+    require(render::outside({0, 0, 10, 10}, {{{11, 0, 0}, {12, 0, 0},
+                                             {11, 1, 0}, {12, 1, 0}}}));
+    require(!render::outside({0, 0, 10, 10}, {{{9, 0, 0}, {12, 0, 0},
+                                              {9, 1, 0}, {12, 1, 0}}}));
+    require(!render::outside({0, 0, 10, 10}, {{{11, 0, 1}, {12, 0, 1},
+                                              {11, 1, 1}, {12, 1, 1}}}));
 }

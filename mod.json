@@ -6,7 +6,7 @@
   },
   "id": "render.performance",
   "name": "Render",
-  "version": "v0.1.0",
+  "version": "v0.2.0",
   "developer": "d8496387-ux",
   "description": "Adaptive visual performance experiments for Geometry Dash.",
   "tags": [
@@ -17,6 +17,20 @@
     "source": "https://github.com/d8496387-ux/render"
   },
   "settings": {
+    "render-culling": {
+      "name": "Render con culling",
+      "description": "Activa la pasada experimental de sprites fuera de pantalla.",
+      "type": "bool",
+      "default": false
+    },
+    "culling-margin": {
+      "name": "Margen de pantalla",
+      "description": "Margen adicional en puntos de Cocos antes de omitir un sprite.",
+      "type": "int",
+      "default": 64,
+      "min": 0,
+      "max": 512
+    },
     "reduce-shine": {
       "name": "Reducir brillos",
       "description": "Omite brillos de objetos cuando los tiempos de cuadro superan el objetivo. Experimental.",

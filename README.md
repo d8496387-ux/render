@@ -1,28 +1,36 @@
 # Render
 
-Render es un mod experimental de rendimiento para Geometry Dash **2.2091** en Windows y Android, basado en **Geode 6.0.0**.
+Mod experimental de Geometry Dash **2.2091** para Windows y Android, basado en **Geode 6.0.0**.
 
-## Estado actual
+## Renderizado
 
-La primera implementación mide los intervalos del planificador de Cocos durante una partida. Cuando el promedio supera el presupuesto del FPS objetivo, puede omitir `GameObject::playShineEffect` para reducir brillos. Recupera los brillos tras varias muestras estables.
+La opción **Render con culling** activa una pasada propia para lotes de sprites de la capa normal del nivel. Después de que Cocos actualiza sus vértices, Render conserva los quads que intersectan la pantalla y su margen, mantiene su orden y los envía mediante un atlas temporal. Los quads externos se omiten durante ese dibujo.
 
-Esta optimización es experimental. Los intervalos del planificador son una aproximación y todavía no hay pruebas de mejora de FPS ni de compatibilidad en dispositivos. No se modifican deliberadamente la física ni las colisiones. Es necesario comprobar que el efecto omitido no afecte señales visuales importantes en cada nivel.
+Los objetos del juego conservan sus propiedades de visibilidad y opacidad. La pasada evita capas de shaders, cámaras o rejillas propias, geometría con profundidad, lotes demasiado grandes y transformaciones inválidas. Cuando no puede aplicar el método, usa el dibujo original. El resto de la escena continúa usando Cocos.
 
-En los ajustes de Geode se puede desactivar la reducción de brillos, cambiar el FPS objetivo y activar el diagnóstico en el registro.
+La función está desactivada inicialmente porque aún requiere pruebas visuales y de rendimiento en dispositivos reales. Actívala desde los ajustes del mod en Geode. El margen predeterminado es de 64 puntos de Cocos. Un margen menor recorta antes, con mayor riesgo de cortes si la cámara usa transformaciones especiales.
 
-## Compilación
+La compactación añade trabajo de CPU y una subida de vértices. Puede resultar más lenta en algunos niveles. No hay una mejora de FPS demostrada. La opción **Reducir brillos** es una función experimental independiente y puede desactivarse para medir solo el culling.
 
-Instala Git, CMake 3.29 o posterior, un compilador C++ compatible con Geode y el SDK y CLI de Geode. Configura `GEODE_SDK` con la ruta del SDK. Para Windows ejecuta `geode build` desde la raíz del proyecto.
+## Medición
+
+Activa **Diagnostico en registro** para registrar intervalos del planificador y los lotes compactados, junto con los quads enviados y omitidos. Los intervalos son una aproximación al ritmo del juego.
+
+Compara el mismo nivel, posición, resolución y límite de FPS con el culling desactivado y activado. Repite varias veces en Windows y Android. Revisa los bordes de pantalla, zoom, giros, portales, objetos móviles y niveles con shaders. Si aparecen cortes o baja el rendimiento, desactiva la opción y conserva el registro.
+
+## Compilar
+
+Instala Git, CMake 3.29 o posterior, un compilador C++ compatible con Geode y el SDK y CLI de Geode. Configura `GEODE_SDK` con la ruta del SDK. Desde la raíz ejecuta `geode build`.
 
 Para Android instala también el NDK y configura `ANDROID_NDK_ROOT`. Ejecuta `geode build -p android64` o `geode build -p android32`.
 
-La guía oficial explica la preparación del entorno y la instalación de paquetes [Geode](https://docs.geode-sdk.org/getting-started/create-mod/).
+Consulta la [guía oficial de Geode](https://docs.geode-sdk.org/getting-started/create-mod/).
 
 ## GitHub Actions
 
-El flujo **Build Render** compila Windows de 64 bits y Android de 64 y 32 bits. Cada plataforma genera su propio artefacto si la compilación termina correctamente. También ejecuta pruebas de la lógica independiente. Consulta la pestaña Actions para ver el resultado de cada ejecución.
+El flujo **Build Render** está configurado para Windows de 64 bits y Android de 64 y 32 bits. Los artefactos aparecen en la ejecución correspondiente si la compilación termina correctamente.
 
-## Pruebas locales de la lógica
+## Pruebas de la lógica independiente
 
 ```sh
 cmake -S . -B build-core -DRENDER_CORE_ONLY=ON
@@ -30,16 +38,11 @@ cmake --build build-core
 ctest --test-dir build-core --output-on-failure
 ```
 
-## Organización
+## Archivos
 
-- `include/render/metrics.hpp` guarda intervalos recientes.
-- `include/render/policy.hpp` decide cuándo reducir brillos.
-- `src/main.cpp` integra el monitor y el efecto con Geode.
-- `tests/metrics.cpp` comprueba las estadísticas y la política.
+- `src/renderer.cpp` integra la pasada de lotes con Cocos.
+- `include/render/culling.hpp` calcula límites conservadores.
+- `src/main.cpp` mide intervalos y controla el ajuste de brillos.
+- `tests/metrics.cpp` prueba las estadísticas, la política y los límites.
 
-## Próximos pasos
-
-1. Resolver cualquier error de compilación y probar la carga en cada plataforma.
-2. Comparar tiempos de cuadro y calidad visual con el mod activado y desactivado en los mismos niveles.
-3. Medir temperatura y consumo en móviles.
-4. Añadir optimizaciones solo después de identificar cuellos de botella medibles.
+La integración necesita validación de compilación, carga y rendimiento en cada plataforma antes de distribuirse.
