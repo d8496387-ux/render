@@ -1,19 +1,41 @@
 {
-  "geode": "v5.0.0",
+  "geode": "6.0.0",
   "gd": {
-    "win": "*",
-    "android": "*"
+    "win": "2.2091",
+    "android": "2.2091"
   },
   "id": "render.performance",
   "name": "Render",
   "version": "v0.1.0",
   "developer": "d8496387-ux",
-  "description": "Experimental performance monitoring for Geometry Dash.",
+  "description": "Adaptive visual performance experiments for Geometry Dash.",
   "tags": [
     "performance",
     "universal"
   ],
   "links": {
     "source": "https://github.com/d8496387-ux/render"
+  },
+  "settings": {
+    "reduce-shine": {
+      "name": "Reducir brillos",
+      "description": "Omite brillos de objetos cuando los tiempos de cuadro superan el objetivo. Experimental.",
+      "type": "bool",
+      "default": true
+    },
+    "target-fps": {
+      "name": "FPS objetivo",
+      "description": "Referencia para detectar cuadros lentos.",
+      "type": "int",
+      "default": 60,
+      "min": 30,
+      "max": 240
+    },
+    "diagnostics": {
+      "name": "Diagnostico en registro",
+      "description": "Registra periodicamente los intervalos del planificador.",
+      "type": "bool",
+      "default": false
+    }
   }
 }
