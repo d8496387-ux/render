@@ -1,7 +1,17 @@
 cmake_minimum_required(VERSION 3.29)
 project(Render VERSION 0.1.0 LANGUAGES CXX)
-set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(RENDER_CORE_ONLY "Build independent tests without Geode" OFF)
+if(RENDER_CORE_ONLY)
+    enable_testing()
+    add_executable(render_tests tests/metrics.cpp)
+    target_include_directories(render_tests PRIVATE include)
+    add_test(NAME render_core COMMAND render_tests)
+    return()
+endif()
+
 if(NOT DEFINED ENV{GEODE_SDK})
     message(FATAL_ERROR "Set GEODE_SDK to the Geode SDK directory")
 endif()
